@@ -29,7 +29,7 @@
 import tmpld
 
 # Computes the coefficient matrix for the rational Remez exchange.
-def get_rat_coeff_matrix(x_vals, y_vals, num_deg, den_deg, error_guess):
+def get_rat_coeff_matrix(x_vals, y_vals, num_deg, den_deg, error_guess, center):
     """
         Function:
             get_rat_coeff_matrix
@@ -46,6 +46,9 @@ def get_rat_coeff_matrix(x_vals, y_vals, num_deg, den_deg, error_guess):
                 The degree of the denominator.
             error_guess (float / mpmath.mpf):
                 The guess for the error in the Remez rational exchange.
+            center (float / mpmath.mpf):
+                The center of the interval. This is used to normalize the
+                denominator to ensure Q(center) = 1.
         Outputs:
             coeff_matrix (mpmath.matrix):
                 The coefficient matrix for the rational Remez exchange.
@@ -66,10 +69,11 @@ def get_rat_coeff_matrix(x_vals, y_vals, num_deg, den_deg, error_guess):
         for num_ind in range(num_deg + 1):
             row.append(x_vals[row_ind]**num_ind)
 
-        # The next coefficient come from the polynomial in the denominator,
-        # combined with the data y and the error guess E0.
+        # The next coefficient comes from the polynomial in the denominator,
+        # combined with the data y and the error guess E0. The denominator is
+        # Q(x) = 1 + sum q_k (x^k - center^k), so that Q(center) = 1.
         for den_ind in range(1, den_deg + 1):
-            row.append((x_vals[row_ind]**den_ind) *
+            row.append((x_vals[row_ind]**den_ind - center**den_ind) *
                        (((-1)**row_ind)*error_guess - y_vals[row_ind]))
 
         # The last column is the (-1)^k E term.
