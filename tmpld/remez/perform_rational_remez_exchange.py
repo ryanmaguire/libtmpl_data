@@ -64,6 +64,13 @@ def perform_rational_remez_exchange(x_vals, y_vals, num_deg, den_deg):
     # and then iteratively improve this until the E value stablizes.
     error_guess = tmpld.constants.zero
 
+    # A change in the error smaller than this is zero to working precision.
+    level = tmpld.mpmath.eps * max(tmpld.mpmath.fabs(y) for y in y_vals)
+
+    # Compute the midpoint of the interval. The denominator is normalized
+    # so that Q(center) = 1. That is, the zeroth coefficient is 1.
+    center = (x_vals[0] + x_vals[-1]) / 2
+
     # Variable for keeping track of the number of iterations performed.
     iters = 0
 
@@ -73,7 +80,7 @@ def perform_rational_remez_exchange(x_vals, y_vals, num_deg, den_deg):
         # We have n+2 equations with n+2 unknowns (the n+1 coefficients, and
         # the error estimate). Solve this using matrices.
         coeff_matrix = get_rat_coeff_matrix(
-            x_vals, y_vals, num_deg, den_deg, error_guess
+            x_vals, y_vals, num_deg, den_deg, error_guess, center
         )
 
         # Convert the y data to a vector.
@@ -82,20 +89,21 @@ def perform_rational_remez_exchange(x_vals, y_vals, num_deg, den_deg):
         # Invert and solve using LU Decomposition.
         data = list(tmpld.mpmath.lu_solve(coeff_matrix, y_vec))
 
-        # Avoid division by zero.
-        if data[-1] == 0:
-            iters += 1
-            continue
-
-        # Compute the relative difference and check if it is small enough.
-        rel_increment_diff = tmpld.mpmath.fabs((error_guess-data[-1])/data[-1])
+        # Compute the change in the erorr and check if it is small enough.
+        increment = tmpld.mpmath.fabs(error_guess - data[-1])
+        bound = tmpld.mpmath.mpf(1.0E-6) * tmpld.mpmath.fabs(data[-1]) + level
 
         # If the error has stabilized, we're done.
-        if rel_increment_diff < tmpld.mpmath.mpf(1.0E-6):
-            return data
+        if increment <= bound:
+            scale = 1 - sum(
+                data[num_deg + ind] * center**ind
+                for ind in range(1, den_deg + 1)
+            )
+
+            return [val / scale for val in data[0:-1]] + [data[-1]]
 
         # Update the error guess.
         error_guess = data[-1]
         iters += 1
 
-    return data
+    raise RuntimeError("perform_rational_remez_exchange: err did not converge.")
