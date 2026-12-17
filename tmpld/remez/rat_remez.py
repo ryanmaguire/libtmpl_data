@@ -54,7 +54,7 @@ from tmpld.remez.perform_rational_remez_exchange import \
     perform_rational_remez_exchange
 
 # Computes the rational Minimax function using the Remez exchange.
-def rat_remez(func, num_deg, den_deg, start, end, show_plots = False):
+def rat_remez(func, num_deg, den_deg, start, end, interactive = False):
     """
         Function:
             rat_remez
@@ -71,7 +71,7 @@ def rat_remez(func, num_deg, den_deg, start, end, show_plots = False):
             end (float):
                 The right-most point of the interval f is approximated on.
         Keyword:
-            show_plots (Boolean):
+            interactive (Boolean):
                 Boolean for plotting the intermediate results.
         Output:
             coeffs (list):
@@ -111,7 +111,7 @@ def rat_remez(func, num_deg, den_deg, start, end, show_plots = False):
 
         # Plot the error. If the local extrema alternate and are of similar
         # magnitude, the algorithm is complete.
-        if show_plots:
+        if interactive:
             plt.plot(xarr, yarr)
             plt.show()
 
