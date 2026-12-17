@@ -28,9 +28,6 @@
 # Basic array manipulations.
 import numpy
 
-# Plots the difference function in the exchange algorithm.
-import matplotlib.pyplot as plt
-
 # mpmath is imported here.
 import tmpld
 
@@ -48,6 +45,9 @@ from tmpld.remez.start_exchange import start_exchange
 
 # Function for updating samples in the Remez exchange.
 from tmpld.remez.reset_samples import reset_samples
+
+# Function for checking if the exchange should terminate.
+from tmpld.remez.finish_exchange import finish_exchange
 
 # Function for performing the exchange step.
 from tmpld.remez.perform_rational_remez_exchange import \
@@ -109,14 +109,8 @@ def rat_remez(func, num_deg, den_deg, start, end, interactive = False):
             ]
         )
 
-        # Plot the error. If the local extrema alternate and are of similar
-        # magnitude, the algorithm is complete.
-        if interactive:
-            plt.plot(xarr, yarr)
-            plt.show()
-
-        # Check if we can stop.
-        if input(f"Max Err = {numpy.abs(yarr).max()} | Stop? (y/n): ") == "y":
+        # Check if the error is sufficiently small to conclude the exchange.
+        if finish_exchange(xarr, yarr, interactive):
             return num, den, data[-1]
 
         # Reset the samples to the peaks and compute the function there.

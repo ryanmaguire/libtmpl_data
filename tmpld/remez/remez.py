@@ -28,8 +28,6 @@
 # Arrays.
 import numpy
 
-import matplotlib.pyplot as plt
-
 # Polynomial evaluation.
 from tmpld.poly.poly_eval import poly_eval
 
@@ -38,6 +36,9 @@ from tmpld.remez.start_exchange import start_exchange
 
 # Updates the samples in the Remez exchange.
 from tmpld.remez.reset_samples import reset_samples
+
+# Function for checking if the exchange should terminate.
+from tmpld.remez.finish_exchange import finish_exchange
 
 # Remez exchange function.
 from tmpld.remez.perform_remez_exchange import perform_remez_exchange
@@ -85,14 +86,8 @@ def remez(func, deg, start, end, interactive = True):
             ]
         )
 
-        # Plot the error. If the local extrema alternate and are of similar
-        # magnitude, the algorithm is complete.
-        if interactive:
-            plt.plot(xarr, yarr)
-            plt.show()
-
-        # Stop the computation if this is good enough.
-        if input(f"Max Err = {numpy.abs(yarr).max()} | Stop? (y/n): ") == "y":
+        # Check if the error is sufficiently small to conclude the exchange.
+        if finish_exchange(xarr, yarr, interactive):
             return data
 
         # Reset the samples to the peaks and compute the function there.
