@@ -61,8 +61,9 @@ def start_exchange(func, deg, start, end):
 
     # Sample the interval [start, end] with a sufficient number of points so
     # that the peaks can be easily calculated. Compute the corresponding
-    # y-vals farr = func(xarr).
-    xarr = numpy.arange(float(start), float(end), float(dist)*increment)
+    # y-vals farr = func(xarr). Both endpoints must be included.
+    samples = round((deg + 1) / increment) + 1
+    xarr = numpy.linspace(float(start), float(end), samples)
     farr = [func(k) for k in xarr]
 
     x_vals = [start + m*dist for m in range(deg + 2)]
