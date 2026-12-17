@@ -32,21 +32,26 @@ import tmpld
 from tmpld.remez.get_peaks import get_peaks
 
 # Resets the x and y samples to correspond to the new peak points.
-def reset_samples(func, xarr, yarr):
+def reset_samples(func, xarr, yarr, n_pts, error):
     """
         Function:
             reset_samples
         Purpose:
             Resets x and y samples to corresponds to peaks in yarr as a function
-            of xarr. That is, the peaks in |yarr| are found and the x-values are
+            of xarr. n_pts alternating peaks are found, the x-values are
             stored in x_vals. Then y_vals = func(x_vals) is computed.
         Arguments:
             func (function):
                 The function being computed.
             xarr (list or array):
                 The x-data.
-            yarr (list or array):
-                The y-data.
+            yarr (numpy.array):
+                The signed error f(x) - P(x) at the points xarr.
+            n_pts (int):
+                The number of points to return.
+            error (float / mpmath.mpf):
+                The error term from the previous iteration of the Remez
+                exchange algorithm.
         Output:
             x_vals (list):
                 The x-values of the peak points.
@@ -54,8 +59,8 @@ def reset_samples(func, xarr, yarr):
                 The function func evaluated at x_vals.
     """
 
-    # Get the peaks of the error funcion |f(x) - P(x)|.
-    maxarr = get_peaks(xarr, yarr)
+    # Get n_pts alternating peaks of the error function f(x) - P(x).
+    maxarr = get_peaks(xarr, yarr, n_pts, error)
 
     # Convert the points to mpmath objects.
     x_vals = [tmpld.mpmath.mpf(k) for k in maxarr]
