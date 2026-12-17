@@ -30,9 +30,6 @@ import numpy
 
 import matplotlib.pyplot as plt
 
-# mpmath imported here.
-import tmpld
-
 # Polynomial evaluation.
 from tmpld.poly.poly_eval import poly_eval
 
@@ -44,9 +41,6 @@ from tmpld.remez.reset_samples import reset_samples
 
 # Remez exchange function.
 from tmpld.remez.perform_remez_exchange import perform_remez_exchange
-
-# Function for updating points.
-from tmpld.remez.select_points import select_points
 
 # Computes the degree "deg" Remez MiniMax polynomial of "f" on [start, end]
 def remez(func, deg, start, end, interactive = True):
@@ -65,10 +59,13 @@ def remez(func, deg, start, end, interactive = True):
                 The left-most point of the interval f is approximated on.
             end (float):
                 The right-most point of the interval f is approximated on.
+        Keyword:
+            interactive (Boolean):
+                Boolean for plotting the intermediate results.
         Output:
             coeffs (list):
                 The coefficients of the Minimax polynomial in ascending order
-                in terms of the degrees.
+                in terms of the degrees, followed by the error term.
     """
 
     # Convert the inputs to mpmath objects if necessary.
@@ -80,14 +77,12 @@ def remez(func, deg, start, end, interactive = True):
         # Invert the coefficient matrix and solve for the polynomial.
         data = perform_remez_exchange(x_vals, y_vals)
 
-        # Compute the error. If the bumps are the same magnitude, stop.
-        yarr = numpy.abs(
-            numpy.array(
-                [
-                    float(farr[k] - poly_eval(data, xarr[k]))
-                    for k in range(len(xarr))
-                ]
-            )
+        # Compute the signed error.
+        yarr = numpy.array(
+            [
+                float(farr[k] - poly_eval(data[0:deg + 1], xarr[k]))
+                for k in range(len(xarr))
+            ]
         )
 
         # Plot the error. If the local extrema alternate and are of similar
@@ -97,20 +92,8 @@ def remez(func, deg, start, end, interactive = True):
             plt.show()
 
         # Stop the computation if this is good enough.
-        if input(f"Max Err = {numpy.max(yarr)} | Stop? (y/n): ") == "y":
+        if input(f"Max Err = {numpy.abs(yarr).max()} | Stop? (y/n): ") == "y":
             return data
 
         # Reset the samples to the peaks and compute the function there.
-        x_vals, y_vals = reset_samples(func, xarr, yarr)
-
-        # If there were not enough samples in x_vals, add some.
-        if len(x_vals) != deg + 2:
-            for value in x_vals:
-                tmpld.mpmath.nprint(value)
-
-            print(
-                f"Please Add {((deg + 2) - len(x_vals))} Missing Points."
-                "Captured Points Printed Above."
-            )
-
-            select_points(func, x_vals, y_vals, xarr, yarr, deg)
+        x_vals, y_vals = reset_samples(func, xarr, yarr, deg + 2, data[-1])
