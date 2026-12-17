@@ -52,8 +52,8 @@ def print_rat_coeffs(num_coeffs, den_coeffs, ctype = "double"):
     ind = 0
 
     # Comment describing what these numbers are.
-    print("/*  Coefficients for the numerator of the Remez rational "
-          "approximation.       */")
+    print("/*  Coefficients for the numerator of the rational "
+          "Remez approximation.       */")
 
     # Loop through the numerator coefficients.
     for coeff in num_coeffs:
@@ -64,8 +64,8 @@ def print_rat_coeffs(num_coeffs, den_coeffs, ctype = "double"):
         ind += 1
 
     # Comment describing what these numbers are.
-    print("\n/*  Coefficients for the denominator of the Remez rational "
-          "approximation.     */")
+    print("\n/*  Coefficients for the denominator of the rational "
+          "Remez approximation.     */")
 
     # Reset the index to zero for the denominator coefficients.
     ind = 0

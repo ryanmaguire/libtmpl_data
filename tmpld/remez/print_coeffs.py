@@ -56,6 +56,6 @@ def print_coeffs(coeffs, ctype = "double"):
     for coeff in coeffs:
 
         # Convert and print the current value.
-        print(get_c_macro(coeff, ind, ctype = ctype))
+        print(get_c_macro(coeff[0:-1], ind, ctype = ctype))
 
         ind += 1

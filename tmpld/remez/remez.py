@@ -44,7 +44,7 @@ from tmpld.remez.finish_exchange import finish_exchange
 from tmpld.remez.perform_remez_exchange import perform_remez_exchange
 
 # Computes the degree "deg" Remez MiniMax polynomial of "f" on [start, end]
-def remez(func, deg, start, end, interactive = True):
+def remez(func, deg, start, end, interactive = False):
     """
         Function:
             remez
