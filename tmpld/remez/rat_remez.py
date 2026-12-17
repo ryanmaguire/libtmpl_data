@@ -40,6 +40,9 @@ import tmpld.constants
 # Rational evaluations via Horner's method.
 from tmpld.rat.rat_eval import rat_eval
 
+# Polynomial evaluation, used to check the denominator for roots.
+from tmpld.poly.poly_eval import poly_eval
+
 # Initial setup function.
 from tmpld.remez.start_exchange import start_exchange
 
@@ -50,11 +53,8 @@ from tmpld.remez.reset_samples import reset_samples
 from tmpld.remez.perform_rational_remez_exchange import \
     perform_rational_remez_exchange
 
-# Function for updating points.
-from tmpld.remez.select_points import select_points
-
 # Computes the rational Minimax function using the Remez exchange.
-def rat_remez(func, num_deg, den_deg, start, end):
+def rat_remez(func, num_deg, den_deg, start, end, show_plots = False):
     """
         Function:
             rat_remez
@@ -70,6 +70,9 @@ def rat_remez(func, num_deg, den_deg, start, end):
                 The left-most point of the interval f is approximated on.
             end (float):
                 The right-most point of the interval f is approximated on.
+        Keyword:
+            show_plots (Boolean):
+                Boolean for plotting the intermediate results.
         Output:
             coeffs (list):
                 The coefficients of the Minimax polynomial in ascending order
@@ -91,40 +94,32 @@ def rat_remez(func, num_deg, den_deg, start, end):
         num = data[0:num_deg + 1]
         den = [tmpld.mpmath.mpf(1)] + data[num_deg + 1: num_deg + den_deg + 1]
 
-        yarr = numpy.abs(
-            numpy.array(
-                [
-                    float(farr[k] - rat_eval(num, den, xarr[k]))
-                    for k in range(len(xarr))
-                ]
+        # A sign change in the denominator is a pole of P/Q in the interval.
+        qarr = [poly_eval(den, x_val) for x_val in xarr]
+
+        if min(qarr) <= 0 <= max(qarr):
+            raise RuntimeError(
+                "rat_remez: the denominator has a root in [start, end]."
             )
+
+        yarr = numpy.array(
+            [
+                float(farr[k] - rat_eval(num, den, xarr[k]))
+                for k in range(len(xarr))
+            ]
         )
 
         # Plot the error. If the local extrema alternate and are of similar
         # magnitude, the algorithm is complete.
-        plt.plot(xarr, yarr)
-        plt.show()
+        if show_plots:
+            plt.plot(xarr, yarr)
+            plt.show()
 
         # Check if we can stop.
-        if input(f"Max Err = {numpy.max(yarr)} | Stop? (y/n): ") == "y":
+        if input(f"Max Err = {numpy.abs(yarr).max()} | Stop? (y/n): ") == "y":
             return num, den, data[-1]
 
         # Reset the samples to the peaks and compute the function there.
-        x_vals, y_vals = reset_samples(func, xarr, yarr)
-
-        # On occasion there is 1 too many samples. Remove the last entry.
-        if len(x_vals) == num_deg + den_deg + 3:
-            x_vals = x_vals[0:-1]
-            y_vals = y_vals[0:-1]
-
-        # If there were not enough samples in x_vals, add some.
-        elif len(x_vals) != num_deg + den_deg + 2:
-            for value in x_vals:
-                tmpld.mpmath.nprint(value)
-
-            print(
-                f"Please Add {(num_deg + den_deg + 2) - len(x_vals)}"
-                "Missing Points. Captured Points Printed Above."
-            )
-
-            select_points(func, x_vals, y_vals, xarr, yarr, num_deg + den_deg)
+        x_vals, y_vals = reset_samples(
+            func, xarr, yarr, num_deg + den_deg + 2, data[-1]
+        )
