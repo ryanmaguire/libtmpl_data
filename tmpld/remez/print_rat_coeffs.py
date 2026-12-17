@@ -59,7 +59,7 @@ def print_rat_coeffs(num_coeffs, den_coeffs, ctype = "double"):
     for coeff in num_coeffs:
 
         # Convert and print the current value.
-        print(get_c_macro(coeff, ind, ctype = ctype))
+        print(get_c_macro(coeff, ind, ctype = ctype, label = "A"))
 
         ind += 1
 
@@ -74,6 +74,6 @@ def print_rat_coeffs(num_coeffs, den_coeffs, ctype = "double"):
     for coeff in den_coeffs:
 
         # Convert and print the current value.
-        print(get_c_macro(coeff, ind, ctype = ctype))
+        print(get_c_macro(coeff, ind, ctype = ctype, label = "B"))
 
         ind += 1
