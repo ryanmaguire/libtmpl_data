@@ -48,10 +48,8 @@ def perform_remez_exchange(x_vals, y_vals):
         Outputs:
             coeffs (list):
                 The coefficients of the approximate Minimax polynomial.
+                The error is appended as the final element of the list.
     """
-
-    # The degree of the polynomial is given by the size of the input array.
-    deg = len(x_vals) - 1
 
     # Convert our list-of-lists to a matrix using mpmath.
     coeff_matrix = get_coeff_matrix(x_vals)
@@ -60,4 +58,4 @@ def perform_remez_exchange(x_vals, y_vals):
     y_data = tmpld.mpmath.matrix(y_vals)
 
     # Solve the equation using LU decomposition and return as a list.
-    return list(tmpld.mpmath.lu_solve(coeff_matrix, y_data))[0:deg + 1]
+    return list(tmpld.mpmath.lu_solve(coeff_matrix, y_data))
