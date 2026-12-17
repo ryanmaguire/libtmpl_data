@@ -28,40 +28,88 @@
 # Arrays.
 import numpy
 
-# argrelextrema found here.
-import scipy.signal
-
-# Computes the peaks of |yarr| and returns the xarr values.
-def get_peaks(xarr, yarr):
+# Computes the alternating peaks of yarr and returns the xarr values.
+def get_peaks(xarr, yarr, n_pts, error):
     """
         Function:
             get_peaks
         Purpose:
             Given x-data xarr and y-data yarr, with len(xarr) = len(yarr),
-            compute the points xarr[n] such that xarr[n] corresponds to a peak
-            of the absolute value |yarr[n]|.
+            compute n_pts points xarr[n] where yarr alternates in sign,
+            one per run of constant sign, including the point where |yarr| is
+            largest. These are roughly the alternating peaks in the error.
         Arguments:
-            xarr (list or array):
+            xarr (numpy.array):
                 The points in the x-axis the data corresponds to.
-            yarr (list or array):
-                The y-data.
+            yarr (numpy.array):
+                The signed error f(x) - P(x) at the points in xarr.
+            n_pts (int):
+                The number of points to return.
+            error (float / mpmath.mpf):
+                The error term from the previous iteration of the
+                Remez exchange algorithm.
         Output:
             peaks (numpy.array):
-                The x-values corresponding to the peaks of |yarr|.
+                The x-values corresponding to the alternating peaks of yarr.
     """
 
-    # scipy has a built-in function that is easy to use.
-    maxind = list(scipy.signal.argrelextrema(yarr, numpy.greater_equal)[0])
+    # Peaks that are smaller than those from the previous iteration are not
+    # needed and can be discarded. Create a small buffer below the previous
+    # error. This will be used to search for new peaks.
+    level = (1.0 - 1 / 2.0 ** 10) * abs(float(error))
 
-    # The first and last elements of the interval should be added. Check.
-    if len(xarr) - 1 not in maxind:
-        maxind.append(len(xarr)-1)
+    # Split the indices into intervals where yarr has constant sign.
+    sign = numpy.sign(yarr)
+    edges = numpy.flatnonzero(numpy.diff(sign)) + 1
+    intervals = numpy.split(numpy.arange(len(yarr)), edges)
+    maxind = []
 
-    if 0 not in maxind:
-        maxind = [0] + maxind
+    # Keep the largest |yarr| of each subinterval. If a skipped region leaves
+    # two intervals of the same sign next to each other, keep the larger of the
+    # two. This will correspond to a single peak for the two regions.
+    for subinterval in intervals:
+        ind = subinterval[numpy.argmax(numpy.abs(yarr[subinterval]))]
 
-    # Convert back to a numpy array to be returned.
-    maxind = numpy.array(maxind)
+        # Skip indices that correspond to zero error (sign = 0) and peaks
+        # peaks that are smaller than the threshold.
+        if sign[ind] == 0 or abs(yarr[ind]) < level:
+            continue
+
+        # If maxind is non-empty, and if the current peak has the same sign as
+        # the previous peak, we may need to swap peaks.
+        if maxind and sign[ind] == sign[maxind[-1]]:
+
+            # The previous peak has the same sign as the current peak.
+            # Choose the larger of the two peaks and store this in maxind.
+            if abs(yarr[ind]) > abs(yarr[maxind[-1]]):
+                maxind[-1] = ind
+
+        # Either maxind is empty, meaning we found our first peak, or
+        # the previous peak has a different sign meaning we can add this new
+        # peak to our list.
+        else:
+            maxind.append(ind)
+
+    # Too few peaks is possible. In this case, choose any n_pts samples.
+    if len(maxind) < n_pts:
+        edges = [ind for ind in (0, len(yarr) - 1) if ind not in maxind]
+        maxind = sorted(maxind + edges[0:n_pts - len(maxind)])
+
+        # Abort if the exchange algorithm failed.
+        if len(maxind) < n_pts:
+            raise RuntimeError("get_peaks: too few alternating peaks.")
+
+        return xarr[maxind]
+
+    # Keep n_pts consecutive peaks that include the largest one. Of these
+    # choices, take the one whose smallest peak is largest.
+    top = int(numpy.argmax(numpy.abs(yarr[maxind])))
+    first_index = max(top - n_pts + 1, 0)
+    last_index = min(top, len(maxind) - n_pts)
+    start = max(
+        range(first_index, last_index + 1),
+        key = lambda s: numpy.min(numpy.abs(yarr[maxind[s:s + n_pts]]))
+    )
 
     # Return the points corresponding to peaks as an array.
-    return xarr[maxind]
+    return xarr[maxind[start:start + n_pts]]
