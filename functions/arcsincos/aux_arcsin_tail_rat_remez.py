@@ -25,68 +25,15 @@
 ################################################################################
 """
 
-# Algorithm for computing Remez coefficients given here.
-import tmpld.remez
-
 # Auxiliary arcsin function found here.
-from asin_aux import asin_aux
+from print_asin_rat_remez_coeffs import print_asin_rat_remez_coeffs
 
 # Degrees for each type.
-FLOAT32_NUM = 2
-FLOAT32_DEN = 2
-
-FLOAT64_NUM = 8
-FLOAT64_DEN = 6
-
-EXTENDED_NUM = 8
-EXTENDED_DEN = 8
-
-DD_NUM = 14
-DD_DEN = 14
-
-FLOAT128_NUM = 16
-FLOAT128_DEN = 14
+NUMS = [2, 8, 8, 14, 16]
+DENS = [2, 6, 8, 14, 14]
 
 # The interval for the approximation.
 START = -(0.125 ** 0.5)
 END = 0.125 ** 0.5
 
-print("32-bit float\n\n")
-RAT = tmpld.remez.rat_remez(asin_aux, FLOAT32_NUM, FLOAT32_DEN, START, END)
-NUM = RAT[0]
-DEN = RAT[1]
-NUM_EVEN = [NUM[2 * k] for k in range(1 + (len(NUM) >> 1))]
-DEN_EVEN = [DEN[2 * k] for k in range(1 + (len(DEN) >> 1))]
-tmpld.remez.print_rat_coeffs(NUM_EVEN, DEN_EVEN, ctype = "float")
-
-print("\n\n64-bit double\n\n")
-RAT = tmpld.remez.rat_remez(asin_aux, FLOAT64_NUM, FLOAT64_DEN, START, END)
-NUM = RAT[0]
-DEN = RAT[1]
-NUM_EVEN = [NUM[2 * k] for k in range(1 + (len(NUM) >> 1))]
-DEN_EVEN = [DEN[2 * k] for k in range(1 + (len(DEN) >> 1))]
-tmpld.remez.print_rat_coeffs(NUM_EVEN, DEN_EVEN)
-
-print("\n\n80-bit extended\n\n")
-RAT = tmpld.remez.rat_remez(asin_aux, EXTENDED_NUM, EXTENDED_DEN, START, END)
-NUM = RAT[0]
-DEN = RAT[1]
-NUM_EVEN = [NUM[2 * k] for k in range(1 + (len(NUM) >> 1))]
-DEN_EVEN = [DEN[2 * k] for k in range(1 + (len(DEN) >> 1))]
-tmpld.remez.print_rat_coeffs(NUM_EVEN, DEN_EVEN, ctype = "ldouble")
-
-print("\n\n128-bit double-double\n\n")
-RAT = tmpld.remez.rat_remez(asin_aux, DD_NUM, DD_DEN, START, END)
-NUM = RAT[0]
-DEN = RAT[1]
-NUM_EVEN = [NUM[2 * k] for k in range(1 + (len(NUM) >> 1))]
-DEN_EVEN = [DEN[2 * k] for k in range(1 + (len(DEN) >> 1))]
-tmpld.remez.print_rat_coeffs(NUM_EVEN, DEN_EVEN, ctype = "ldouble")
-
-print("\n\n128-bit double-double\n\n")
-RAT = tmpld.remez.rat_remez(asin_aux, FLOAT128_NUM, FLOAT128_DEN, START, END)
-NUM = RAT[0]
-DEN = RAT[1]
-NUM_EVEN = [NUM[2 * k] for k in range(1 + (len(NUM) >> 1))]
-DEN_EVEN = [DEN[2 * k] for k in range(1 + (len(DEN) >> 1))]
-tmpld.remez.print_rat_coeffs(NUM_EVEN, DEN_EVEN, ctype = "ldouble")
+print_asin_rat_remez_coeffs(NUMS, DENS, START, END)
