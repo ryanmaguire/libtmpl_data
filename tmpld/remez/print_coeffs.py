@@ -53,9 +53,9 @@ def print_coeffs(coeffs, ctype = "double"):
     print("/*  Coefficients for the Remez polynomial." + (36*" ") + "*/")
 
     # Loop through the coefficients.
-    for coeff in coeffs:
+    for coeff in coeffs[0:-1]:
 
         # Convert and print the current value.
-        print(get_c_macro(coeff[0:-1], ind, ctype = ctype))
+        print(get_c_macro(coeff, ind, ctype = ctype))
 
         ind += 1
