@@ -67,7 +67,7 @@ def print_asin_rat_remez_coeffs(nums, dens, start, end):
     den_even = [den[2 * k] for k in range(1 + (len(den) >> 1))]
     tmpld.remez.print_rat_coeffs(num_even, den_even, ctype = "ldouble")
 
-    print("\n\n128-bit double-double\n\n")
+    print("\n\n128-bit quadruple\n\n")
     rat = tmpld.remez.rat_remez(asin_aux, nums[4], dens[4], start, end)
     num = rat[0]
     den = rat[1]

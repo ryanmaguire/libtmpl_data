@@ -29,7 +29,7 @@
 from print_asin_rat_remez_coeffs import print_asin_rat_remez_coeffs
 
 # Degrees for each type.
-NUMS = [4, 8, 10, 18, 18]
+NUMS = [4, 8, 10, 18, 20]
 DENS = [2, 8, 10, 16, 18]
 
 # The interval for the approximation.
