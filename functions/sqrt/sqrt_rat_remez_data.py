@@ -25,25 +25,19 @@
 ################################################################################
 """
 
-# mpmath imported here.
-import tmpld
+# Printer function found here.
+from tmpld.remez import print_all_rat_remez_coeffs
 
-# Algorithm for computing Remez coefficients given here.
-import tmpld.remez
+# The auxiliary sqrt function is found here.
+from sqrt_shift import sqrt_shift
 
-def sqrt_shift(x_val):
-    """
-        Function:
-            sqrt_shift
-        Purpose:
-            Computes sqrt(1 + x).
-    """
-    if x_val == 0:
-        return tmpld.mpmath.mpf(0.5)
+# Degrees for each type.
+NUMS = [1, 2, 3, 4, 4]
+DENS = [1, 2, 3, 3, 4]
 
-    x_mpf = tmpld.mpmath.mpf(x_val) + tmpld.mpmath.mpf(1)
-    return (tmpld.mpmath.sqrt(x_mpf) - 1.0) / (x_mpf - 1)
+# The interval for the approximation.
+START = 0.0
+END = 1.0
 
 # Print the coefficients for the minimax approximation.
-(P, Q, e) = tmpld.remez.rat_remez(sqrt_shift, 2, 2, 0.0, 1)
-tmpld.remez.print_rat_coeffs(P, Q)
+print_all_rat_remez_coeffs(sqrt_shift, NUMS, DENS, START, END)
