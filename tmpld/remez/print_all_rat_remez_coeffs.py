@@ -25,53 +25,54 @@
 ################################################################################
 """
 
+# Ignore Pylint's complaints about too many arguments for the function.
+# pylint: disable = R0913 R0917
+
 # Algorithm for computing Remez coefficients given here.
 from tmpld.remez.rat_remez import rat_remez
 
 # Printing function found here.
 from tmpld.remez.print_rat_coeffs import print_rat_coeffs
 
+def print_coeffs(rat, even, ctype):
+    """
+        Prints the coefficients for a rational approximation.
+    """
+    num = rat[0]
+    den = rat[1]
+
+    if even:
+        num = [num[2 * k] for k in range(1 + (len(num) >> 1))]
+        den = [den[2 * k] for k in range(1 + (len(den) >> 1))]
+
+    print_rat_coeffs(num, den, ctype = ctype)
+
 # Function for printing all coefficients at all precisions.
-def print_all_rat_remez_coeffs(func, nums, dens, start, end):
+def print_all_rat_remez_coeffs(func, nums, dens, start, end, even = False):
     """
         Prints the rational Remez coefficients for func at various precisions.
     """
     print("32-bit float\n\n")
     rat = rat_remez(func, nums[0], dens[0], start, end)
-    num = rat[0]
-    den = rat[1]
-    num_even = [num[2 * k] for k in range(1 + (len(num) >> 1))]
-    den_even = [den[2 * k] for k in range(1 + (len(den) >> 1))]
-    print_rat_coeffs(num_even, den_even, ctype = "float")
+    ctype = "float"
+    print_coeffs(rat, even, ctype)
 
     print("\n\n64-bit double\n\n")
     rat = rat_remez(func, nums[1], dens[1], start, end)
-    num = rat[0]
-    den = rat[1]
-    num_even = [num[2 * k] for k in range(1 + (len(num) >> 1))]
-    den_even = [den[2 * k] for k in range(1 + (len(den) >> 1))]
-    print_rat_coeffs(num_even, den_even)
+    ctype = "double"
+    print_coeffs(rat, even, ctype)
 
     print("\n\n80-bit extended\n\n")
     rat = rat_remez(func, nums[2], dens[2], start, end)
-    num = rat[0]
-    den = rat[1]
-    num_even = [num[2 * k] for k in range(1 + (len(num) >> 1))]
-    den_even = [den[2 * k] for k in range(1 + (len(den) >> 1))]
-    print_rat_coeffs(num_even, den_even, ctype = "ldouble")
+    ctype = "ldouble"
+    print_coeffs(rat, even, ctype)
 
     print("\n\n128-bit double-double\n\n")
     rat = rat_remez(func, nums[3], dens[3], start, end)
-    num = rat[0]
-    den = rat[1]
-    num_even = [num[2 * k] for k in range(1 + (len(num) >> 1))]
-    den_even = [den[2 * k] for k in range(1 + (len(den) >> 1))]
-    print_rat_coeffs(num_even, den_even, ctype = "ldouble")
+    ctype = "ldouble"
+    print_coeffs(rat, even, ctype)
 
     print("\n\n128-bit quadruple\n\n")
     rat = rat_remez(func, nums[4], dens[4], start, end)
-    num = rat[0]
-    den = rat[1]
-    num_even = [num[2 * k] for k in range(1 + (len(num) >> 1))]
-    den_even = [den[2 * k] for k in range(1 + (len(den) >> 1))]
-    print_rat_coeffs(num_even, den_even, ctype = "ldouble")
+    ctype = "ldouble"
+    print_coeffs(rat, even, ctype)
