@@ -25,8 +25,11 @@
 ################################################################################
 """
 
-# Auxiliary arcsin function found here.
+# Printer function found here.
 from tmpld.remez import print_all_rat_remez_coeffs
+
+# Auxiliary arcsin function found here.
+from asin_aux import asin_aux
 
 # Degrees for each type.
 NUMS = [2, 8, 8, 14, 16]
@@ -36,4 +39,4 @@ DENS = [2, 6, 8, 14, 14]
 START = -(0.125 ** 0.5)
 END = 0.125 ** 0.5
 
-print_all_rat_remez_coeffs(NUMS, DENS, START, END)
+print_all_rat_remez_coeffs(asin_aux, NUMS, DENS, START, END)

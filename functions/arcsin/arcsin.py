@@ -52,3 +52,28 @@ def taylor(ind):
     num = tmpld.math.half_rising_factorial(ind)
     den = (2*ind + 1)*math.factorial(ind)
     return fractions.Fraction(num, den)
+
+# Compute and print the coefficients for the Pade approximant of asin(x).
+COEFFS = [taylor(n) for n in range(1, 60)]
+
+# Computes the Taylor series for (asin(x) - x) / x^3.
+def asin_aux_taylor(x_val):
+    """
+        Function:
+            asin_aux_taylor
+        Purpose:
+            Computes the Taylor series of (asin(x) - x) / x^3.
+    """
+    x_mpf = tmpld.mpmath.mpf(x_val)
+    x_sq = x_mpf * x_mpf
+    out = tmpld.mpmath.mpf(0)
+    deg = len(COEFFS) - 1
+
+    # Horner's method for polynomial evaluation.
+    for ind in range(deg+1):
+        num = COEFFS[deg - ind].numerator
+        den = COEFFS[deg - ind].denominator
+        coeff = tmpld.mpmath.mpf(num) / tmpld.mpmath.mpf(den)
+        out = out*x_sq + coeff
+
+    return out

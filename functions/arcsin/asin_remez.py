@@ -31,36 +31,11 @@ import tmpld
 # Algorithm for computing Remez coefficients given here.
 import tmpld.remez
 
-# Arcsin Taylor coefficients given here.
+# Arcsin Taylor function given here.
 import arcsin
 
-# Compute and print the coefficients for the Pade approximant of asin(x).
-coeffs = [arcsin.taylor(n) for n in range(1, 60)]
-
-# Computes the Taylor series for (asin(x) - x) / x^3.
-def asin_taylor(x_val):
-    """
-        Function:
-            asin_taylor
-        Purpose:
-            Computes the Taylor series of (asin(x) - x) / x^3.
-    """
-    x_mpf = tmpld.mpmath.mpf(x_val)
-    x_sq = x_mpf * x_mpf
-    out = tmpld.mpmath.mpf(0)
-    deg = len(coeffs) - 1
-
-    # Horner's method for polynomial evaluation.
-    for ind in range(deg+1):
-        num = coeffs[deg - ind].numerator
-        den = coeffs[deg - ind].denominator
-        coeff = tmpld.mpmath.mpf(num) / tmpld.mpmath.mpf(den)
-        out = out*x_sq + coeff
-
-    return out
-
 # Print the coefficients for the rational minimax approximation.
-P = tmpld.remez.remez(asin_taylor, 24, -0.125, 0.125)
+P = tmpld.remez.remez(arcsin.asin_aux_taylor, 24, -0.125, 0.125)
 
 # Odd coefficients are negligible. In the absence of rounding error, the
 # odd coefficients would be zero.
