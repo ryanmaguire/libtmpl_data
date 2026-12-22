@@ -26,51 +26,17 @@
 """
 
 # mpmath imported here.
-import tmpld
-
-# Algorithm for computing Remez coefficients given here.
-import tmpld.remez
+from tmpld.remez.print_all_remez_coeffs import print_all_remez_coeffs
 
 # Auxiliary arcsin function found here.
 from asin_aux import asin_aux
 
 # Degrees for each type.
-FLOAT32_DEG = 2
-FLOAT64_DEG = 10
-EXTENDED_DEG = 12
-DOUBLEDOUBLE_DEG = 22
-FLOAT128_DEG = 24
+DEGS = [2, 10, 12, 22, 24]
 
 # The interval for the polynomial.
 START = -0.125
 END = 0.125
 
-print("32-bit float\n\n")
-POLY = tmpld.remez.remez(asin_aux, FLOAT32_DEG, START, END)
-POLY_EVEN = [POLY[2 * k] for k in range(1 + ((len(POLY) - 1) >> 1))]
-POLY_EVEN.append(-1)
-tmpld.remez.print_coeffs(POLY_EVEN, ctype = "float")
-
-print("\n\n64-bit double\n\n")
-POLY = tmpld.remez.remez(asin_aux, FLOAT64_DEG, START, END)
-POLY_EVEN = [POLY[2 * k] for k in range(1 + ((len(POLY) - 1) >> 1))]
-POLY_EVEN.append(-1)
-tmpld.remez.print_coeffs(POLY_EVEN)
-
-print("\n\n80-bit extended\n\n")
-POLY = tmpld.remez.remez(asin_aux, EXTENDED_DEG, START, END)
-POLY_EVEN = [POLY[2 * k] for k in range(1 + ((len(POLY) - 1) >> 1))]
-POLY_EVEN.append(-1)
-tmpld.remez.print_coeffs(POLY_EVEN, ctype = "ldouble")
-
-print("\n\n128-bit double-double\n\n")
-POLY = tmpld.remez.remez(asin_aux, DOUBLEDOUBLE_DEG, START, END)
-POLY_EVEN = [POLY[2 * k] for k in range(1 + ((len(POLY) - 1) >> 1))]
-POLY_EVEN.append(-1)
-tmpld.remez.print_coeffs(POLY_EVEN, ctype = "ldouble")
-
-print("\n\n128-bit double-double\n\n")
-POLY = tmpld.remez.remez(asin_aux, FLOAT128_DEG, START, END)
-POLY_EVEN = [POLY[2 * k] for k in range(1 + ((len(POLY) - 1) >> 1))]
-POLY_EVEN.append(-1)
-tmpld.remez.print_coeffs(POLY_EVEN, ctype = "ldouble")
+# Print the coefficients.
+print_all_remez_coeffs(asin_aux, DEGS, START, END, even = True)

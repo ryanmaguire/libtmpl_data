@@ -39,4 +39,4 @@ DENS = [2, 8, 10, 16, 18]
 START = -0.5
 END = 0.5
 
-print_all_rat_remez_coeffs(asin_aux, NUMS, DENS, START, END)
+print_all_rat_remez_coeffs(asin_aux, NUMS, DENS, START, END, even = True)
