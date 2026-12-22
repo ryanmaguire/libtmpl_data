@@ -59,8 +59,8 @@ def get_c_macro(x_val, ind, ctype = "double", label = "A"):
 
     # Add plus sign if the coefficient is positive.
     if x_val >= 0:
-        c_macro = "#define %s%02d (+%s%s)" % (label, ind, x_string, ext)
+        c_macro = f"#define {label}{ind:02d} (+{x_string}{ext})"
     else:
-        c_macro = "#define %s%02d (%s%s)" % (label, ind, x_string, ext)
+        c_macro = f"#define {label}{ind:02d} ({x_string}{ext})"
 
     return c_macro

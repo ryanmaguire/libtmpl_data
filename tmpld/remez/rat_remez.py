@@ -25,6 +25,9 @@
 ################################################################################
 """
 
+# Ignore Pylint's complaints about too many arguments for the function.
+# pylint: disable = R0913 R0917
+
 # Basic array manipulations.
 import numpy
 

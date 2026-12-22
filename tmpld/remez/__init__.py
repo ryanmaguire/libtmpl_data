@@ -32,6 +32,7 @@ from tmpld.remez.perform_rational_remez_exchange import \
 from tmpld.remez.perform_remez_exchange import perform_remez_exchange
 from tmpld.remez.print_coeffs import print_coeffs
 from tmpld.remez.print_rat_coeffs import print_rat_coeffs
+from tmpld.remez.print_all_rat_remez_coeffs import print_all_rat_remez_coeffs
 from tmpld.remez.rat_remez import rat_remez
 from tmpld.remez.remez import remez
 from tmpld.remez.reset_samples import reset_samples

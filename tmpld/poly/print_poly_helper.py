@@ -51,11 +51,14 @@ def print_poly_helper(deg, label = "A", skip = 4):
     print("#define TMPL_POLY_EVAL(z) \\")
 
     # Print each line of Horner's method.
-    for k in range (deg - 1):
-        print(" "*(skip*k) + "%s%02d + z*(\\" % (label, k))
+    for k in range(deg - 1):
+        print(" " * (skip*k) + f"{label}{k:02d} + z * \\")
 
     # Print the final line, which is A_{deg-1} + x*A_{deg}.
-    print(" "*(skip*(deg-1))+"%s%02d + z*%s%02d\\" % (label, deg-1, label, deg))
+    print(
+        " " * (skip * (deg - 1)) +
+        f"{label}{deg-1:02d} + z * {label}{deg:02d}\\"
+    )
 
     # Add all of the closing parenthesis.
     for k in range(2, deg):
