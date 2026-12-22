@@ -38,7 +38,7 @@ def print_coeffs_from_poly(poly, even, ctype):
 
     if even:
         error = poly[-1]
-        poly = [poly[2 * k] for k in range(1 + (len(poly) >> 1))]
+        poly = [poly[2 * k] for k in range((len(poly) >> 1))]
         poly.append(error)
 
     print_coeffs(poly, ctype = ctype)
