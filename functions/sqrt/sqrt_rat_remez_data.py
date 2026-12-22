@@ -32,7 +32,7 @@ from tmpld.remez import print_all_rat_remez_coeffs
 from sqrt_shift import sqrt_shift
 
 # Degrees for each type.
-NUMS = [1, 2, 3, 4, 4]
+NUMS = [0, 2, 3, 4, 4]
 DENS = [1, 2, 3, 3, 4]
 
 # The interval for the approximation.
